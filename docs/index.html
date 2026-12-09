@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autopilot</title>
+<meta name="description" content="A one-file control panel and a written control model for steering a long-running AI coding assistant through a backlog.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="7" class="f-acc"/><circle cx="16" cy="16" r="7.5" fill="none" class="s-accink" stroke-width="2.6"/><path d="M16 16l4.5-4.5" class="s-accink" stroke-width="2.6" stroke-linecap="round"/></svg>Autopilot</a>
+  <nav><a href="#loop">The loop</a><a href="#settings">Settings</a><a href="https://github.com/jdrummernash1/autopilot">GitHub</a></nav>
+</div></header>
+
+<main class="wrap">
+<section class="hero">
+  <div>
+    <div class="kick">The person steers, the assistant obeys</div>
+    <h1>Hand an AI assistant the backlog, and keep the wheel.</h1>
+    <p class="lead">A one-file control panel and a short written control model. Turn auto mode on or off, pause until a time, set usage stop lines, pick the work order and leave notes. The assistant reports back to the same page.</p>
+    <div class="cta"><a class="btn pri" href="https://github.com/jdrummernash1/autopilot/blob/main/panel-template.html">Get the panel</a><a class="btn" href="https://github.com/jdrummernash1/autopilot/blob/main/CONTROL-MODEL.md">Read the control model</a></div>
+  </div>
+  <svg class="art" viewBox="0 0 400 330" role="img" aria-label="A drawing of the panel: a status block with usage meters, an auto mode switch, a stop line slider and one-tap request buttons">
+    <rect x="20" y="10" width="360" height="310" rx="22" class="f-card s-rule" stroke-width="2"/>
+    <rect x="44" y="32" width="34" height="34" rx="10" class="f-acc"/><text x="61" y="55" text-anchor="middle" font-size="18" font-weight="800" class="f-accink">A</text>
+    <rect x="90" y="38" width="120" height="12" rx="6" class="f-ink"/><rect x="90" y="56" width="80" height="8" rx="4" class="f-muted"/>
+    <!-- status meters -->
+    <rect x="44" y="84" width="312" height="78" rx="14" class="f-soft"/>
+    <text x="60" y="108" font-size="12" font-weight="700" class="f-muted">5-HOUR</text>
+    <rect x="60" y="116" width="130" height="10" rx="5" class="f-paper"/><rect x="60" y="116" width="52" height="10" rx="5" class="f-acc"/>
+    <text x="210" y="108" font-size="12" font-weight="700" class="f-muted">WEEKLY</text>
+    <rect x="210" y="116" width="130" height="10" rx="5" class="f-paper"/><rect x="210" y="116" width="84" height="10" rx="5" class="f-ink"/>
+    <rect x="60" y="140" width="190" height="8" rx="4" class="f-muted"/>
+    <!-- auto switch -->
+    <text x="44" y="194" font-size="15" font-weight="700" class="f-ink">Auto mode</text>
+    <rect x="296" y="178" width="60" height="32" rx="16" class="f-acc"/><circle cx="340" cy="194" r="12" class="f-accink"/>
+    <!-- stop line slider -->
+    <text x="44" y="236" font-size="15" font-weight="700" class="f-ink">Weekly stop line</text>
+    <rect x="44" y="248" width="312" height="6" rx="3" class="f-soft"/><rect x="44" y="248" width="156" height="6" rx="3" class="f-acc"/>
+    <circle cx="200" cy="251" r="11" class="f-card s-acc" stroke-width="3"/><text x="356" y="236" text-anchor="end" font-size="14" font-weight="700" class="f-acc">50%</text>
+    <!-- requests -->
+    <g class="s-ink" stroke-width="2.2" fill="none"><rect x="44" y="274" width="96" height="30" rx="15"/><rect x="152" y="274" width="96" height="30" rx="15"/><rect x="260" y="274" width="96" height="30" rx="15"/></g>
+    <g font-size="12" font-weight="700" text-anchor="middle" class="f-ink"><text x="92" y="293">Import ideas</text><text x="200" y="293">Back up</text><text x="308" y="293">Publish docs</text></g>
+  </svg>
+</section>
+
+<h2 id="loop">The loop</h2>
+<figure>
+  <svg viewBox="0 0 900 340" role="img" aria-label="The panel writes settings to a shared store; the assistant reads settings between every item, works, checks the stop lines, and writes status back, which the panel shows live">
+    <!-- person + panel -->
+    <circle cx="80" cy="120" r="22" fill="none" class="s-ink" stroke-width="3"/><path d="M44 196c0-26 16-40 36-40s36 14 36 40" fill="none" class="s-ink" stroke-width="3"/>
+    <text x="80" y="228" text-anchor="middle" font-size="15" font-weight="700" class="f-ink">You</text>
+    <rect x="150" y="70" width="170" height="170" rx="16" class="f-card s-ink" stroke-width="2.5"/>
+    <text x="235" y="104" text-anchor="middle" font-size="17" font-weight="800" class="f-ink">Panel</text>
+    <rect x="172" y="120" width="126" height="10" rx="5" class="f-soft"/><rect x="172" y="120" width="60" height="10" rx="5" class="f-acc"/>
+    <rect x="172" y="142" width="40" height="20" rx="10" class="f-acc"/><rect x="172" y="174" width="126" height="8" rx="4" class="f-muted"/><rect x="172" y="192" width="90" height="8" rx="4" class="f-muted"/>
+    <!-- store -->
+    <ellipse cx="450" cy="92" rx="70" ry="16" class="f-soft s-ink" stroke-width="2.5"/>
+    <path d="M380 92v130c0 9 31 16 70 16s70-7 70-16V92" class="f-soft s-ink" stroke-width="2.5"/>
+    <ellipse cx="450" cy="92" rx="70" ry="16" class="f-soft s-ink" stroke-width="2.5"/>
+    <text x="450" y="150" text-anchor="middle" font-size="15" font-weight="700" class="f-ink">control/settings</text>
+    <text x="450" y="190" text-anchor="middle" font-size="15" font-weight="700" class="f-acc">control/status</text>
+    <!-- assistant loop -->
+    <circle cx="735" cy="155" r="105" fill="none" class="s-rule" stroke-width="2.5" stroke-dasharray="6 6"/>
+    <g font-size="14" font-weight="700" text-anchor="middle">
+      <rect x="671" y="34" width="128" height="34" rx="17" class="f-ink"/><text x="735" y="56" class="f-paper">1 Read settings</text>
+      <rect x="800" y="120" width="96" height="34" rx="17" class="f-card s-ink" stroke-width="2"/><text x="848" y="142" class="f-ink">2 Pick item</text>
+      <rect x="744" y="232" width="144" height="34" rx="17" class="f-card s-ink" stroke-width="2"/><text x="816" y="254" class="f-ink">3 Check stop lines</text>
+      <rect x="586" y="232" width="144" height="34" rx="17" class="f-card s-ink" stroke-width="2"/><text x="658" y="254" class="f-ink">4 Work and check</text>
+      <rect x="566" y="120" width="112" height="34" rx="17" class="f-acc"/><text x="622" y="142" class="f-accink">5 Write status</text>
+    </g>
+    <text x="735" y="160" text-anchor="middle" font-size="16" font-weight="800" class="f-ink">Assistant</text>
+    <!-- arrows -->
+    <g fill="none" class="s-acc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M118 150h26M136 142l8 8-8 8"/>
+      <path d="M322 140h52M366 132l8 8-8 8"/>
+      <path d="M520 130c60-60 120-80 156-80M666 42l10 8-10 8"/>
+      <path d="M566 150c-14 10-30 26-44 34M532 176l-10 8 13 2"/>
+      <path d="M378 196h-52M334 188l-8 8 8 8"/>
+    </g>
+    <text x="348" y="128" text-anchor="middle" font-size="12" class="f-muted">save</text>
+    <text x="352" y="216" text-anchor="middle" font-size="12" class="f-muted">live</text>
+    <text x="450" y="300" text-anchor="middle" font-size="14" class="f-muted">One small shared store. Settings in, status out.</text>
+  </svg>
+  <figcaption>Settings are re-read between every item and before every build, so a change takes effect within minutes, never mid-step.</figcaption>
+</figure>
+
+<div class="grid">
+  <div class="card">
+    <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="14" width="36" height="20" rx="10" class="f-acc"/><circle cx="32" cy="24" r="7" class="f-accink"/></svg>
+    <h3>Stop at a clean point</h3><p>At a stop line the assistant finishes what it started, records where it is, and schedules itself to resume after the usage window resets.</p>
+  </div>
+  <div class="card">
+    <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5l16 6v12c0 10-7 17-16 20C15 40 8 33 8 23V11z" fill="none" class="s-ink" stroke-width="3" stroke-linejoin="round"/><path d="M17 24l5 5 9-10" fill="none" class="s-acc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h3>Safe defaults</h3><p>A missing or unreadable settings document means the defaults, never "run harder". Only the owner can write settings.</p>
+  </div>
+  <div class="card">
+    <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="6" width="32" height="36" rx="5" fill="none" class="s-ink" stroke-width="3"/><path d="M15 16h18M15 24h18M15 32h10" class="s-muted" stroke-width="3" stroke-linecap="round"/></svg>
+    <h3>Nothing personal in status</h3><p>The status is readable by anyone who can open the page: states, numbers and short work descriptions only.</p>
+  </div>
+</div>
+
+<h2 id="settings">Settings at a glance</h2>
+<table>
+  <thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>auto</code></td><td>on</td><td>Keep working through the backlog without asking.</td></tr>
+    <tr><td><code>pauseUntil</code></td><td>empty</td><td>Do not start new work before this time; resume by itself.</td></tr>
+    <tr><td><code>weeklyStop</code></td><td>50</td><td>Clean stop at this share of the weekly usage limit.</td></tr>
+    <tr><td><code>order</code></td><td>easiest</td><td>Work order: easiest, bugs, home or oldest first.</td></tr>
+    <tr><td><code>next</code></td><td>empty</td><td>A backlog item to start right after the current step.</td></tr>
+    <tr><td><code>notes</code></td><td>empty</td><td>Free notes the assistant keeps in mind.</td></tr>
+    <tr><td><code>requests</code></td><td>none</td><td>One-tap jobs; the assistant clears each when done.</td></tr>
+  </tbody>
+</table>
+<p>The full list, the status fields and the loop are in <a href="https://github.com/jdrummernash1/autopilot/blob/main/CONTROL-MODEL.md">CONTROL-MODEL.md</a>. Any assistant that can read and write one small document store can use it.</p>
+
+<div class="coffee">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><path class="s-ink" d="M14 26h30v14a12 12 0 0 1-12 12h-6a12 12 0 0 1-12-12z" fill="none" stroke-width="3.5"/><path class="s-ink" d="M44 30h4a6 6 0 0 1 0 12h-4" fill="none" stroke-width="3.5"/><path class="s-acc" d="M22 10c-3 4 3 6 0 10M30 8c-3 4 3 6 0 10M38 10c-3 4 3 6 0 10" fill="none" stroke-width="3" stroke-linecap="round"/><path class="s-ink" d="M10 58h40" stroke-width="3.5" stroke-linecap="round"/></svg>
+  <p>If the panel helps you keep an assistant on track, you can buy me a coffee.</p>
+  <a class="btn pri" href="https://buymeacoffee.com/jdrummernash1" rel="noopener">Buy me a coffee</a>
+</div>
+</main>
+<footer><div class="wrap">MIT licence. Part of the Nashboard project. Also see the <a href="https://jdrummernash1.github.io/design-guides/">design guides</a> and <a href="https://jdrummernash1.github.io/ui-quality-checks/">UI quality checks</a>.</div></footer>
+</body>
+</html>

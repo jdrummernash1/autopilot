@@ -1,0 +1,13 @@
+{
+  "auto": true,
+  "pauseUntil": "",
+  "weeklyStop": 50,
+  "credits": true,
+  "creditStop": "",
+  "ctxSwitch": 50,
+  "order": "easiest",
+  "next": "",
+  "notes": "",
+  "requests": {},
+  "updatedAt": 0
+}

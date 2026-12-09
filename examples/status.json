@@ -1,0 +1,17 @@
+{
+  "at": 0,
+  "build": "1.0",
+  "h5": 12,
+  "weekly": 30,
+  "creditsLeft": 0,
+  "creditsSpent": 0,
+  "creditsPct": 0,
+  "open": 14,
+  "bugs": 2,
+  "agents": 1,
+  "agentList": ["docs helper"],
+  "doing": "Working on the next backlog item",
+  "nextRun": "",
+  "shipped": ["Example item that shipped today"],
+  "ai": [{"name": "helper-a", "model": "small-local", "jobs": 3, "tokens": 12000, "pct5h": 0, "free": true, "cost": 0}]
+}

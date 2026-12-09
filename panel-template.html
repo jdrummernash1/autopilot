@@ -1,0 +1,192 @@
+<title>Autopilot</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one narrow column; live status on top, controls below, requests last. Orange accent on a rounded badge. */
+:root{--bg:#f6f5f3;--card:#ffffff;--fg:#1d1b19;--mut:#6f6a64;--line:#e4e0da;--acc:#e8772e;--acc-ink:#ffffff;--ok:#2f8a4e;--warn:#b7791f;--bad:#c2412d;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--f-head:"Space Grotesk","Inter",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151413;--card:#1f1d1b;--fg:#f1eee9;--mut:#a29b93;--line:#34302c;--acc:#f08a45;--acc-ink:#1b120b;--ok:#5cc282;--warn:#e0a54a;--bad:#ef7a64;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151413;--card:#1f1d1b;--fg:#f1eee9;--mut:#a29b93;--line:#34302c;--acc:#f08a45;--acc-ink:#1b120b;--ok:#5cc282;--warn:#e0a54a;--bad:#ef7a64;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--f-body)}
+.wrap{max-width:720px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px}
+header{display:flex;align-items:center;gap:12px}
+.n{width:36px;height:36px;border-radius:10px;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;font:600 20px var(--f-head);flex:none}
+h1{font:600 22px var(--f-head);margin:0;text-wrap:balance}
+h2{font:600 13px var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:0 0 10px}
+.sub{color:var(--mut);font-size:13px}
+.pill{margin-left:auto;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid currentColor}
+.pill.on{color:var(--ok)}.pill.off{color:var(--mut)}.pill.paused{color:var(--warn)}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat b{display:block;font:600 22px var(--f-head);font-variant-numeric:tabular-nums}
+.stat span{color:var(--mut);font-size:12px}
+.stat b.agents{color:var(--acc)}
+.bar{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.bar i.hot{background:var(--bad)}
+.now{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:4px;font-size:14px;min-width:0}
+ul.shipped{margin:6px 0 0;padding-left:18px;font-size:14px}ul.shipped li{margin:2px 0}
+.ai{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.ai:first-child{border-top:0}
+.ai b{flex:1 1 180px;min-width:0;font-weight:600;overflow-wrap:anywhere}.ai b small{display:block;font-weight:400;color:var(--mut);font-size:12px}.ai span{color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.row:first-of-type{border-top:0}
+.row label{flex:1 1 200px;min-width:0}.row label small{display:block;color:var(--mut);font-size:12px}
+input[type=range]{width:160px;accent-color:var(--acc)}
+input[type=datetime-local],select,input[type=text],textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+textarea{width:100%;min-height:80px;resize:vertical;box-sizing:border-box}
+input[type=text]{flex:1 1 220px;min-width:0}
+/* Tap targets (rule, Nov 23): every control is at least 48x48 px to touch. Switches are bigger and the whole row toggles them. */
+.sw{position:relative;width:56px;height:32px;flex:none}.sw input{opacity:0;position:absolute;inset:-10px -8px;margin:0;cursor:pointer;z-index:1}
+.row.tog{cursor:pointer;min-height:48px}.row.tog label{cursor:pointer}
+button{min-height:48px}input[type=text],input[type=datetime-local],select{min-height:44px}input[type=range]{height:32px}
+.sw span{position:absolute;inset:0;border-radius:13px;background:var(--line);transition:background .15s}
+.sw span{border-radius:16px}
+.sw span::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:var(--card);transition:transform .15s}
+.sw input:checked+span{background:var(--acc)}.sw input:checked+span::after{transform:translateX(24px)}
+.sw input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.v{font-variant-numeric:tabular-nums;font-weight:600;min-width:44px;text-align:right}
+.fixed{font-size:13px;color:var(--mut)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{font:500 14px var(--f-body);padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+button:hover{border-color:var(--acc)}button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+button .q{font-size:12px;color:var(--mut);margin-left:6px}
+.note{font-size:13px;color:var(--mut);min-height:1.5em}
+.save{display:flex;align-items:center;gap:12px;justify-content:flex-end}
+.live{font-size:12px;color:var(--mut)}.live b{color:var(--ok)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<div class="wrap">
+  <header><div class="n" aria-hidden="true">A</div><div><h1>Autopilot</h1><div class="sub" id="upd">Waiting for Claude's first status report</div></div><span class="pill off" id="pill">Off</span></header>
+
+  <section aria-labelledby="h-st">
+    <h2 id="h-st">Right now</h2>
+    <div class="stats">
+      <div class="stat"><span>Agents active</span><b id="s-agents" class="agents">–</b></div>
+      <div class="stat"><span>Build</span><b id="s-build">–</b></div>
+      <div class="stat"><span>5-hour window</span><b id="s-h5">–</b><div class="bar"><i id="b-h5" style="width:0"></i></div></div>
+      <div class="stat"><span>Weekly</span><b id="s-wk">–</b><div class="bar"><i id="b-wk" style="width:0"></i></div></div>
+      <div class="stat"><span>Credits left</span><b id="s-cl">–</b></div>
+      <div class="stat"><span>Credits used</span><b id="s-cr">–</b><div class="bar"><i id="b-cr" style="width:0"></i></div></div>
+      <div class="stat"><span>Open items</span><b id="s-open">–</b></div>
+      <div class="stat"><span>Bugs left</span><b id="s-bugs">–</b></div>
+      <div class="stat"><span>App cost · API value</span><b id="s-api">–</b></div>
+      <div class="stat"><span>App cost · retail paid</span><b id="s-retail">–</b></div>
+    </div>
+    <div class="now">
+      <div class="sub">This panel updates each time the assistant reports a step. Put a link to your own live status view here if you have one.</div>
+      <div><b>Agents:</b> <span id="s-agl">–</span></div>
+      <div><b>Doing now:</b> <span id="s-doing">–</span></div>
+      <div><b>Next scheduled run:</b> <span id="s-next">–</span></div>
+      <div><b>Shipped today</b><ul class="shipped" id="s-shipped"><li class="sub">Nothing reported yet</li></ul></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-ai">
+    <h2 id="h-ai">AI usage today · main chat and every helper</h2>
+    <div id="s-ai"><p class="note">No AI helper jobs reported yet.</p></div>
+  </section>
+
+  <section aria-labelledby="h-ctl" id="ctl">
+    <h2 id="h-ctl">Auto mode</h2>
+    <div class="row"><label for="c-auto">Auto mode<small>Keep working through the backlog without asking</small></label><span class="sw"><input type="checkbox" id="c-auto"><span></span></span></div>
+    <div class="row"><label for="c-pause">Pause until<small>Leave empty to keep going</small></label><input type="datetime-local" id="c-pause"><button id="c-unpause" type="button">Clear</button></div>
+    <div class="row"><label>5-hour stop<small>Always on: clean stop at 95% unless credits mode covers it</small></label><span class="fixed">95%</span></div>
+    <div class="row"><label for="c-wk">Weekly stop<small>Clean stop at this share of the weekly limit</small></label><input type="range" id="c-wk" min="10" max="100" step="5"><span class="v" id="c-wk-v">50%</span></div>
+    <div class="row"><label for="c-cred">Credits mode<small>Keep going on usage credits past the plan limits. Checkpoints at 50% and 80%, stop at 95%</small></label><span class="sw"><input type="checkbox" id="c-cred"><span></span></span></div>
+    <div class="row"><label for="c-cstop">Credits stop at<small>Dollars of credits spent this month; leave empty for 95% of your monthly limit</small></label><input type="text" id="c-cstop" inputmode="decimal" placeholder="94" style="flex:0 0 110px"></div>
+    <div class="row"><label for="c-ctx">New chat when this one is<small>Claude hands off to a fresh chat (Remote Control on) once the chat is this full; 0 = off</small></label><input type="range" id="c-ctx" min="0" max="90" step="5"><span class="v" id="c-ctx-v">50%</span></div>
+    <div class="row"><label for="c-order">Work order</label><select id="c-order"><option value="easiest">Easiest first</option><option value="bugs">Bugs first</option><option value="home">Home page first</option><option value="oldest">Oldest first</option></select></div>
+    <div class="row"><label for="c-next">Do this next<small>Name a backlog item; Claude starts it right after the current step</small></label><input type="text" id="c-next" placeholder="Name a backlog item"></div>
+    <div class="row" style="display:block"><label for="c-notes">Notes for Claude<small>Anything else to keep in mind</small></label><textarea id="c-notes" placeholder="Skip anything on the reports page today"></textarea></div>
+    <div class="save"><span class="note" id="c-msg"></span><button class="pri" id="c-save" type="button">Save</button></div>
+    <p class="live" id="live">Saving also tells Claude right away (it wakes the session), when this page can send to Claude.</p>
+  </section>
+
+  <section aria-labelledby="h-rq" id="rq">
+    <h2 id="h-rq">Ask Claude to</h2>
+    <div class="btns">
+      <button type="button" data-rq="importIdeas">Import ideas now<span class="q" id="q-importIdeas"></span></button>
+      <button type="button" data-rq="backup">Back up now<span class="q" id="q-backup"></span></button>
+      <button type="button" data-rq="publishDocs">Publish docs now<span class="q" id="q-publishDocs"></span></button>
+    </div>
+    <p class="note" id="r-msg">Claude is told right away, and clears each request when it's done.</p>
+  </section>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const DEF = {auto:true, pauseUntil:'', weeklyStop:50, credits:true, creditStop:'', ctxSwitch:50, order:'easiest', next:'', notes:'', requests:{}};
+const RQ = {importIdeas:'Import ideas now', backup:'Back up now', publishDocs:'Publish docs now'};
+const LBL = {auto:'Auto mode', pauseUntil:'Pause until', weeklyStop:'Weekly stop', credits:'Credits mode', creditStop:'Credits stop at ($)', ctxSwitch:'New chat when full (%)', order:'Work order', next:'Do this next', notes:'Notes'};
+let db = null, cm = null, cur = Object.assign({}, DEF);
+let thread = null; try { thread = localStorage.getItem('ap_thread'); } catch (e) {}
+const pct = (el, bar, v) => { if (v == null || isNaN(v)) return; $(el).textContent = Math.round(v) + '%'; $(bar).style.width = Math.min(100, Math.max(0, v)) + '%'; $(bar).classList.toggle('hot', v >= 95); };
+const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago'; };
+const tok = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n || 0);
+function pill(){ const p = $('pill'); const paused = cur.pauseUntil && Date.parse(cur.pauseUntil) > Date.now();
+  p.className = 'pill ' + (!cur.auto ? 'off' : paused ? 'paused' : 'on'); p.textContent = !cur.auto ? 'Off' : paused ? 'Paused' : 'On'; }
+function fillForm(){ $('c-auto').checked = !!cur.auto; $('c-pause').value = cur.pauseUntil || ''; $('c-wk').value = cur.weeklyStop || 50; $('c-wk-v').textContent = (cur.weeklyStop || 50) + '%';
+  $('c-cred').checked = !!cur.credits; $('c-cstop').value = cur.creditStop || ''; $('c-ctx').value = cur.ctxSwitch == null ? 50 : cur.ctxSwitch; $('c-ctx-v').textContent = (cur.ctxSwitch == null ? 50 : cur.ctxSwitch) ? (cur.ctxSwitch == null ? 50 : cur.ctxSwitch) + '%' : 'Off'; $('c-order').value = cur.order || 'easiest'; $('c-next').value = cur.next || ''; $('c-notes').value = cur.notes || ''; reqMarks(); pill(); }
+function reqMarks(){ Object.keys(RQ).forEach(k => { $('q-' + k).textContent = cur.requests && cur.requests[k] ? 'asked' : ''; }); }
+function readForm(){ return Object.assign({}, cur, {auto:$('c-auto').checked, pauseUntil:$('c-pause').value, weeklyStop:Number($('c-wk').value), credits:$('c-cred').checked, creditStop:$('c-cstop').value.replace(/[^0-9.]/g, ''), ctxSwitch:Number($('c-ctx').value), order:$('c-order').value, next:$('c-next').value.trim(), notes:$('c-notes').value, updatedAt:Date.now()}); }
+function diff(a, b){ return Object.keys(LBL).filter(k => JSON.stringify(a[k] == null ? '' : a[k]) !== JSON.stringify(b[k] == null ? '' : b[k]))
+  .map(k => LBL[k] + ': ' + (typeof b[k] === 'boolean' ? (b[k] ? 'on' : 'off') : k === 'weeklyStop' ? b[k] + '%' : (String(b[k] || '').slice(0, 300) || '(cleared)'))).join('; '); }
+function aiList(list){ const box = $('s-ai'); box.textContent = '';
+  if (!list || !list.length){ const p = document.createElement('p'); p.className = 'note'; p.textContent = 'No AI helper jobs today yet.'; box.appendChild(p); return; }
+  list.forEach(h => { const d = document.createElement('div'); d.className = 'ai'; const b = document.createElement('b'); b.textContent = h.name; const sm = document.createElement('small'); sm.textContent = h.model || ''; b.appendChild(sm);
+    const s = document.createElement('span'); s.textContent = h.jobs + ' job' + (h.jobs === 1 ? '' : 's') + (h.tokens ? ' · ' + tok(h.tokens) + ' tokens' : '') + (h.pct5h ? ' · ' + h.pct5h + '% of 5-hour' : '') + ' · ' + (h.free ? 'free' : h.cost != null ? '$' + Number(h.cost).toFixed(2) : 'plan');
+    d.appendChild(b); d.appendChild(s); box.appendChild(d); }); }
+function status(s){ if (!s) return; $('s-build').textContent = s.build || '–'; pct('s-h5', 'b-h5', s.h5); pct('s-wk', 'b-wk', s.weekly);
+  if (s.agents != null) $('s-agents').textContent = s.agents;
+  $('s-agl').textContent = s.agentList && s.agentList.length ? s.agentList.join(', ') : (s.agents === 0 ? 'none right now' : '–');
+  if (s.creditsLeft != null) $('s-cl').textContent = '$' + Number(s.creditsLeft).toFixed(2);
+  if (s.creditsSpent != null) { $('s-cr').textContent = '$' + Number(s.creditsSpent).toFixed(2); $('b-cr').style.width = Math.min(100, s.creditsPct || 0) + '%'; }
+  if (s.apiTotal != null) $('s-api').textContent = '$' + Math.round(s.apiTotal).toLocaleString();
+  if (s.retailTotal != null) $('s-retail').textContent = '$' + Math.round(s.retailTotal).toLocaleString();
+  $('s-open').textContent = s.open ?? '–'; $('s-bugs').textContent = s.bugs ?? '–'; $('s-doing').textContent = s.doing || '–'; $('s-next').textContent = s.nextRun || '–';
+  aiList(s.ai);
+  const ul = $('s-shipped'); ul.textContent = ''; (s.shipped && s.shipped.length ? s.shipped : ['Nothing reported yet']).forEach(x => { const li = document.createElement('li'); li.textContent = x; ul.appendChild(li); });
+  $('upd').textContent = s.at ? 'Claude reported ' + ago(s.at) : 'Waiting for Claude\'s first status report'; }
+// Send a short note to Claude in one ongoing thread on this page; Send to Claude wakes the session that watches the panel.
+async function tellClaude(text, anchorP){
+  if (!cm) return false;
+  try {
+    if ((await cm.canSendToClaude()) !== 'available') return false;
+    let r = null;
+    if (thread) { try { r = await cm.sendToClaude({threadId:thread, text}); } catch (e) { if (e && e.code === 'claude_unavailable') return false; thread = null; } }
+    if (!r) { const anchor = await anchorP; if (!anchor) return false; r = await cm.sendToClaude({anchor, text}); }
+    thread = r.threadId; try { localStorage.setItem('ap_thread', thread); } catch (e) {}
+    return true;
+  } catch (e) { return false; }
+}
+async function save(next, msgEl, okText, tell, anchorP){
+  if (!db) { $(msgEl).textContent = 'Saving needs the shared store, which this view can\'t reach.'; return; }
+  try { await db.doc('control/settings').set(next); cur = next; pill(); reqMarks(); }
+  catch (e) { $(msgEl).textContent = e && e.code === 'invalid_argument' ? 'Only the owner can change these settings.' : 'That didn\'t save. Try again in a moment.'; return; }
+  $(msgEl).textContent = okText + ' Telling Claude…';
+  const told = tell ? await tellClaude(tell, anchorP) : false;
+  $(msgEl).textContent = okText + (told ? ' Claude was told right away.' : ' Claude reads it at the next check-in.');
+}
+const anchorAt = el => cm ? cm.anchorFor(el).catch(() => null) : Promise.resolve(null);
+// whole switch rows are tap targets: tapping anywhere on the row toggles its switch
+document.querySelectorAll('.row').forEach(r => { const cb = r.querySelector('.sw input'); if (!cb) return; r.classList.add('tog');
+  r.addEventListener('click', e => { if (e.target === cb || e.target.closest('label')) return; cb.click(); }); });
+$('c-wk').addEventListener('input', () => { $('c-wk-v').textContent = $('c-wk').value + '%'; });
+$('c-ctx').addEventListener('input', () => { $('c-ctx-v').textContent = Number($('c-ctx').value) ? $('c-ctx').value + '%' : 'Off'; });
+$('c-unpause').addEventListener('click', () => { $('c-pause').value = ''; });
+$('c-save').addEventListener('click', () => { const ap = anchorAt($('ctl')); const n = readForm(), d = diff(cur, n);
+  save(n, 'c-msg', d ? 'Saved.' : 'Saved (nothing changed).', d ? 'Autopilot settings changed: ' + d + '. Re-read control/settings and apply it now.' : '', ap); });
+document.querySelectorAll('[data-rq]').forEach(b => b.addEventListener('click', () => { const ap = anchorAt($('rq')); const n = readForm(); n.requests = Object.assign({}, cur.requests, {[b.dataset.rq]:Date.now()});
+  save(n, 'r-msg', 'Asked.', 'Autopilot request: ' + RQ[b.dataset.rq] + '. Please do it now and clear it in control/settings.', ap); }));
+fillForm();
+(async () => {
+  try { cm = window.claude && await window.claude.use('comments'); } catch (e) { cm = null; }
+  if (cm) { try { const c = await cm.canSendToClaude(); $('live').innerHTML = c === 'available' ? '<b>Live:</b> saving or asking tells Claude right away.' : 'Saving tells Claude at the next check-in (sending to Claude isn\'t available in this view).'; } catch (e) {} }
+  else $('live').textContent = 'Saving tells Claude at the next check-in.';
+})();
+(async () => {
+  db = window.claude && await window.claude.use('db');
+  if (!db) { $('upd').textContent = 'Open this page signed in to see live status'; return; }
+  const t = setTimeout(() => { $('upd').textContent = 'Can\'t reach the status store yet'; }, 10000);
+  db.doc('control/settings').onSnapshot(s => { clearTimeout(t); if (s.exists) { cur = Object.assign({}, DEF, s.data()); if (document.activeElement === document.body || !document.activeElement || !document.activeElement.closest('section')) fillForm(); else { reqMarks(); pill(); } } }, () => {});
+  db.doc('control/status').onSnapshot(s => { clearTimeout(t); if (s.exists) status(s.data()); }, () => {});
+})();
+</script>
